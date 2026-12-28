@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.1.0 — pure simulation. No DOM, no
+// The Funicular Keeper v0.2.0 — pure simulation. No DOM, no
 // randomness. One readable verb: dispatch the funicular. Two
 // cabins hang on one cable over a slope of stations; hauling
 // the red cabin one station up hauls the cream cabin one
@@ -21,7 +21,7 @@
 // (cabin position, every item's berth, system phase), replayed
 // through applyAction for certification.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 const sealed = { wind: false, ice: false, brake: false };
 
@@ -63,6 +63,47 @@ export const LEVELS = [
       { id: 'honey', name: 'a crate of honey jars', kind: 'crate', weight: 1, from: 2, to: 0 },
     ],
     hint: 'Six lines on the manifest and no cabin takes them all. Choose what rides first — what you leave behind, you haul for twice.',
+  },
+  {
+    n: 4, name: 'The Heavy Sledge', sub: 'A quieter morning · Journey IV',
+    stations: ['Valley', 'Pine Halt', 'Larch Halt', 'Summit'],
+    balance: 1, capacity: 5, par: 13, limit: 16, rules: { ...sealed },
+    items: [
+      { id: 'brunner', name: 'Frau Brunner and her luggage', kind: 'passenger', weight: 3, from: 0, to: 3 },
+      { id: 'pinecones', name: 'a sack of pine cones', kind: 'crate', weight: 1, from: 1, to: 0 },
+      { id: 'tomas', name: 'Tomas the relief keeper', kind: 'passenger', weight: 2, from: 3, to: 1 },
+      { id: 'cable-coil', name: 'a coil of spare cable', kind: 'crate', weight: 1, from: 2, to: 3 },
+    ],
+    hint: 'A rest after the manifest, but the cable allows only one of difference. Heavy fares first — and a passenger may only be riding part of the way down.',
+  },
+  {
+    n: 5, name: 'Market Morning', sub: 'Crates for the valley market · Journey V',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Summit'],
+    balance: 1, capacity: 4, par: 20, limit: 25, rules: { ...sealed },
+    items: [
+      { id: 'greta', name: 'Greta the cheesemaker', kind: 'passenger', weight: 2, from: 0, to: 4 },
+      { id: 'cabbage', name: 'a barrel of pickled cabbage', kind: 'crate', weight: 2, from: 0, to: 3 },
+      { id: 'plough', name: 'the broken snowplough blade', kind: 'crate', weight: 3, from: 4, to: 0 },
+      { id: 'eggs', name: 'a basket of eggs', kind: 'crate', weight: 1, from: 3, to: 0 },
+      { id: 'piotr', name: 'Piotr the fiddler', kind: 'passenger', weight: 2, from: 2, to: 4 },
+      { id: 'apples', name: 'a sack of dried apples', kind: 'crate', weight: 1, from: 2, to: 0 },
+    ],
+    hint: 'Market day, and the cabins hold only four apiece. What cannot ride together must wait its turn at a halt — choose whose counterweight each crate becomes.',
+  },
+  {
+    n: 6, name: 'The Long Manifest', sub: 'Six stations, seven lines · Journey VI',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
+    balance: 1, capacity: 6, par: 26, limit: 33, rules: { ...sealed },
+    items: [
+      { id: 'anselm', name: 'Anselm the organist', kind: 'passenger', weight: 2, from: 0, to: 5 },
+      { id: 'candles', name: 'a crate of altar candles', kind: 'crate', weight: 2, from: 0, to: 4 },
+      { id: 'mast', name: 'the summit weather mast', kind: 'crate', weight: 3, from: 5, to: 0 },
+      { id: 'summit-post', name: 'a bundle of summit post', kind: 'crate', weight: 1, from: 5, to: 1 },
+      { id: 'rosa', name: 'Rosa the innkeeper', kind: 'passenger', weight: 2, from: 2, to: 0 },
+      { id: 'salt', name: 'a sack of rock salt', kind: 'crate', weight: 1, from: 3, to: 5 },
+      { id: 'spring-water', name: 'a crate of bottled spring water', kind: 'crate', weight: 2, from: 4, to: 0 },
+    ],
+    hint: 'Seven lines and the whole mountain to cross — twice. Send the heavy mast down against a laden cabin coming up, and board every halt on the way through.',
   },
 ];
 
@@ -286,10 +327,32 @@ export function solve(level, maxTurns = 200) {
   const start = createState(level);
   const best = new Map([[stateKey(level, start), 0]]);
   const open = [{ state: start, path: [], g: 0, f: heuristic(level, start) }];
+  const before = (a, b) => a.f < b.f || (a.f === b.f && a.g > b.g);
+  const push = (node) => {
+    open.push(node);
+    for (let i = open.length - 1; i > 0;) {
+      const parent = (i - 1) >> 1;
+      if (!before(open[i], open[parent])) break;
+      [open[i], open[parent]] = [open[parent], open[i]]; i = parent;
+    }
+  };
+  const pop = () => {
+    const top = open[0], last = open.pop();
+    if (open.length) {
+      open[0] = last;
+      for (let i = 0;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l < open.length && before(open[l], open[m])) m = l;
+        if (r < open.length && before(open[r], open[m])) m = r;
+        if (m === i) break;
+        [open[i], open[m]] = [open[m], open[i]]; i = m;
+      }
+    }
+    return top;
+  };
   while (open.length) {
-    let bi = 0;
-    for (let i = 1; i < open.length; i++) if (open[i].f < open[bi].f) bi = i;
-    const node = open.splice(bi, 1)[0];
+    const node = pop();
     if (node.state.status === 'won') return { par: node.g, path: node.path };
     if (node.state.status !== 'playing' || node.g >= maxTurns) continue;
     if (node.g > (best.get(stateKey(level, node.state)) ?? Infinity)) continue;
@@ -300,7 +363,7 @@ export function solve(level, maxTurns = 200) {
       const k = stateKey(level, r.state);
       if (g >= (best.get(k) ?? Infinity)) continue;
       best.set(k, g);
-      open.push({ state: r.state, path: [...node.path, a], g,
+      push({ state: r.state, path: [...node.path, a], g,
         f: g + heuristic(level, r.state) });
     }
   }

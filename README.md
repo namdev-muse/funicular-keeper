@@ -9,8 +9,6 @@ fares down at halts for the other cabin to collect, and bring every
 line on the manifest home before the daylight runs out.
 
 **Play:** https://namdev-muse.github.io/funicular-keeper/
-*(live from the first milestone run of the sprint — repo
-`namdev-muse/funicular-keeper`)*
 
 ## How to play
 
@@ -38,13 +36,16 @@ before she slips), and the **hot brake** (consecutive hauls heat
 the drum) — combining from Journey X. Their tells already stand on
 the slope: the windsock, the pale cable, the brake drum.
 
-## Journeys (v0.1.0)
+## Journeys (v0.2.0)
 
 | Journey | Name | Stations | Par | Daylight |
 |---|---|---|---|---|
 | I | The First Haul | 3 | 8 | 11 |
 | II | The Passing Loop | 4 | 13 | 16 |
 | III | The Keeper's Manifest | 5 | 18 | 25 |
+| IV | The Heavy Sledge | 4 | 13 | 16 |
+| V | Market Morning | 5 | 20 | 25 |
+| VI | The Long Manifest | 6 | 26 | 33 |
 
 Pars are exact: an A* solver over the full sim state (cabin
 position, every item's berth, system phase), replayed through the

@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.1.0 — Three.js shell over the pure
+// The Funicular Keeper v0.2.0 — Three.js shell over the pure
 // sim in physics.js. Alpine dawn: pine slope, snow ridge, red
 // and cream cabins on one cable, ticket-stub UI. Discrete taps
 // only (clicks / key taps); no oracle — the ticket shows
@@ -8,7 +8,7 @@ import {
   VERSION, LEVELS, createState, applyAction, cabinPos,
   cabinWeights, effectiveWeights, gustDue, turnsToGust,
   isIced, rankFor,
-} from './physics.js?v=0.1.0';
+} from './physics.js?v=0.2.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
@@ -157,6 +157,7 @@ function signTexture(text) {
 // ---------- world (rebuilt per journey) ----------
 let world = null, cabinA = null, cabinB = null, itemMeshes = new Map();
 let windsock = null, brakeDrum = null, cableMesh = null, snowPts = null;
+let brakeSpin = 0;
 const SLOPE = { x0: -15, x1: 15, y0: 0, y1: 13 };
 const stationXY = (level, i) => {
   const t = level.stations.length === 1 ? 0 : i / (level.stations.length - 1);
@@ -295,9 +296,13 @@ function buildWorld(level) {
   const top = stationXY(level, N - 1);
   windsock = new THREE.Group(); windsock.position.set(top.x + 2.6, top.y, 3.4);
   windsock.add(cyl(0.05, 0.05, 3.4, M.iron, 0, 1.7, 0));
-  const sock = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.5, 10), M.red);
+  const sock = new THREE.Group();
+  const sockCone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.5, 10), M.red);
+  sockCone.castShadow = true; sock.add(sockCone);
+  const sockBand = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.55, 10), M.cream);
+  sockBand.position.y = 0.28; sock.add(sockBand);
   sock.rotation.z = Math.PI / 2.25; sock.position.set(0.72, 3.3, 0);
-  sock.castShadow = true; windsock.add(sock); windsock.userData.sock = sock;
+  windsock.add(sock); windsock.userData.sock = sock;
   world.add(windsock);
   brakeDrum = new THREE.Group(); brakeDrum.position.set(top.x + 1.8, top.y + 1.1, -3.2);
   const drum = cyl(0.85, 0.85, 0.7, M.iron, 0, 0, 0, 20); drum.rotation.x = Math.PI / 2;
@@ -399,7 +404,7 @@ function chipsHTML() {
 }
 function refreshHUD(message, denied = false) {
   $('journey-name').textContent = level.name;
-  $('journey-sub').textContent = level.sub;
+  $('journey-sub').textContent = `${level.sub} · cabins hold ${level.capacity} · cable allows ±${level.balance}`;
   $('turn-count').textContent = `${state.turn} / ${level.limit}`;
   $('turn-sub').textContent = `daylight · par ${level.par}`;
   $('daylight-fill').style.width =
@@ -530,7 +535,7 @@ function act(action) {
   state = r.state;
   if (action.type === 'dispatch') {
     sfx.bell(); sfx.haul();
-    if (brakeDrum) brakeDrum.rotation.z += action.dir === 'down' ? -1.2 : 1.2;
+    brakeSpin = action.dir === 'down' ? -5.5 : 5.5; // drum spokes turn with the haul
     if (!settings.shake) trauma = Math.min(1, trauma + 0.1);
   } else if (state.lastEvent === 'deliver') { sfx.deliver(); floater('delivered ✓'); }
   else if (state.lastEvent === 'slip') { sfx.slip(); floater('she slips!', true); }
@@ -628,7 +633,21 @@ function frame() {
     if (Math.abs(target - displayP) < 0.002) displayP = target;
   }
   placeActors(t);
-  if (windsock) windsock.userData.sock.rotation.y = Math.sin(t * 1.3) * 0.35;
+  if (windsock) { // the sock streams and flutters — wind tell, still sealed
+    const sock = windsock.userData.sock;
+    sock.rotation.y = Math.sin(t * 1.3) * 0.4;
+    sock.rotation.z = Math.PI / 2.25 + Math.sin(t * 2.7) * 0.09;
+    sock.scale.set(1, 1 + Math.sin(t * 3.9) * 0.07, 1);
+  }
+  if (cableMesh) { // pale sheen travels the cable — ice tell, still sealed
+    const sheen = 0.82 + Math.sin(t * 1.8) * 0.18;
+    cableMesh.material.color.setRGB(sheen, sheen * 0.98 + 0.02, 1);
+  }
+  if (brakeDrum && brakeSpin) {
+    brakeDrum.rotation.z += brakeSpin * dt;
+    brakeSpin *= Math.max(0, 1 - dt * 1.6);
+    if (Math.abs(brakeSpin) < 0.02) brakeSpin = 0;
+  }
   if (snowPts) {
     snowPts.position.y = -(t * 0.55 % 4);
     snowPts.position.x = Math.sin(t * 0.24) * 1.2;
