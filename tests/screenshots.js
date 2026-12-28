@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.4.0 — screenshot sweep for the
+// The Funicular Keeper v0.5.0 — screenshot sweep for the
 // visual scorecard: menu, each journey, mid-haul, denial, win,
 // loss, portrait + ultrawide.
 import { launchGame } from './browser-harness.js';

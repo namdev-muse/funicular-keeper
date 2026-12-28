@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.4.0 — headless render check: menu
+// The Funicular Keeper v0.5.0 — headless render check: menu
 // over the live slope, cards, HUD ticket, manifest load,
 // balance denial, solver-line win, daylight loss, pause /
 // settings, deep links, portrait + ultrawide, zero errors.
@@ -25,8 +25,8 @@ try {
     (await page.locator('.journey-card[disabled]').count()) === 0);
   check('live rule chips in menu at M4',
     (await page.locator('#menu-chips .chip.live').count()) === 4);
-  check('hook version 0.4.0',
-    (await page.evaluate(() => window.__funicular.version)) === '0.4.0');
+  check('hook version 0.5.0',
+    (await page.evaluate(() => window.__funicular.version)) === '0.5.0');
   await game.shot('docs/screenshots/menu-1280x720.png');
 
   await page.locator('#how-btn').click();
@@ -217,6 +217,16 @@ try {
     await page.evaluate(() => {
       const t = document.getElementById('ticket');
       return t.scrollHeight <= t.clientHeight + 1;
+    }));
+  // M5 PEAK pass: custom SVG fare icons (no emoji), one-row controls
+  check('manifest fare icons are custom SVG, no emoji',
+    (await page.locator('.fare-icon svg').count()) === 7 &&
+    !/[\u{1F300}-\u{1FAFF}]/u.test(await page.locator('#manifest').innerText()));
+  check('controls sit on one row at 1280 wide',
+    await page.evaluate(() => {
+      const ys = [...document.querySelectorAll('#controls button')]
+        .map((b) => b.getBoundingClientRect().top);
+      return Math.max(...ys) - Math.min(...ys) < 6;
     }));
   check('journey XII sub names cabins of four',
     /cabins hold 4/.test(await page.locator('#journey-sub').innerText()));

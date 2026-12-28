@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.4.0 — smoke tests: pure sim rules,
+// The Funicular Keeper v0.5.0 — smoke tests: pure sim rules,
 // named free denials, sealed depth systems binding correctly.
 import {
   VERSION, LEVELS, createState, applyAction, cabinPos,
@@ -11,7 +11,7 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 const L1 = LEVELS[0], L2 = LEVELS[1], L3 = LEVELS[2];
-check('VERSION 0.4.0', VERSION === '0.4.0');
+check('VERSION 0.5.0', VERSION === '0.5.0');
 check('12 journeys at M4', LEVELS.length === 12);
 check('I-VI sealed, VII wind, VIII ice, IX brake, X-XII all (M4)',
   LEVELS.slice(0, 6).every((l) => !l.rules.wind && !l.rules.ice && !l.rules.brake) &&
