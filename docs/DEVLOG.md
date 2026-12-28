@@ -34,3 +34,23 @@ uploads, verifies live, and playtests Journey I for the FUN gate.
   on the HUD ticket, synthesized bell/clunk/chime audio.
 - **Tests:** smoke, bot, tail-check, headless render-check +
   screenshot sweep (see milestone-M1.md for totals).
+
+## v0.2.0 — M2 six journeys (2026-12-29, 00:20 run)
+
+- **Journeys IV–VI, sawtooth pacing:** IV The Heavy Sledge is the
+  rest beat after III (par 13/16, but the cable allows only ±1 and
+  Tomas rides only partway down); V Market Morning squeezes cabin
+  capacity to four (par 20/25); VI The Long Manifest is the spike —
+  six stations, seven lines, the mountain crossed twice (par
+  26/33). All solver-certified; random 0/300, no-input,
+  dispatch-spam, greedy and haul-up-only bots lose IV–VI.
+- **Depth seeds more visible:** the windsock streams and flutters
+  (red/cream bands), a pale sheen travels the cable, and the brake
+  drum's spokes spin with each haul and settle. Still sealed —
+  wind VII, ice VIII, brake IX.
+- **Ticket readout ownership:** the journey sub-line now names
+  cabin capacity and the cable's balance allowance, so no rule
+  lives only in a denial. Manifest rows tightened for 7-line
+  journeys.
+- Solver open list is now a binary heap (Journey VI par search
+  4.3s → ~0.3s, still exact A*).
