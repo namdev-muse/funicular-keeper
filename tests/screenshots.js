@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.2.0 — screenshot sweep for the
+// The Funicular Keeper v0.3.0 — screenshot sweep for the
 // visual scorecard: menu, each journey, mid-haul, denial, win,
 // loss, portrait + ultrawide.
 import { launchGame } from './browser-harness.js';
@@ -51,6 +51,9 @@ for (const [w, h] of [[1080, 2340], [2560, 1080]]) {
     await g2.page.evaluate(() => window.__funicular.start(3));
     await g2.page.waitForTimeout(800);
     await g2.shot(`docs/screenshots/journey3-${w}x${h}.png`);
+    await g2.page.evaluate(() => window.__funicular.start(12));
+    await g2.page.waitForTimeout(800);
+    await g2.shot(`docs/screenshots/journey12-${w}x${h}.png`);
   } finally { await g2.close(); }
 }
 console.log('screenshots: done');

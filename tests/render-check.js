@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.2.0 — headless render check: menu
+// The Funicular Keeper v0.3.0 — headless render check: menu
 // over the live slope, cards, HUD ticket, manifest load,
 // balance denial, solver-line win, daylight loss, pause /
 // settings, deep links, portrait + ultrawide, zero errors.
@@ -20,13 +20,13 @@ try {
   check('title reads The Funicular Keeper',
     (await page.locator('.title').innerText()).includes('Funicular'));
   check('12 journey cards', (await page.locator('.journey-card').count()) === 12);
-  check('6 cards open at M2, 6 sealed',
-    (await page.locator('.journey-card:not([disabled])').count()) === 6 &&
-    (await page.locator('.journey-card[disabled]').count()) === 6);
+  check('12 cards open at M3 under unlock, none sealed',
+    (await page.locator('.journey-card:not([disabled])').count()) === 12 &&
+    (await page.locator('.journey-card[disabled]').count()) === 0);
   check('sealed rule chips in menu',
     (await page.locator('#menu-chips .chip.sealed').count()) === 4);
-  check('hook version 0.2.0',
-    (await page.evaluate(() => window.__funicular.version)) === '0.2.0');
+  check('hook version 0.3.0',
+    (await page.evaluate(() => window.__funicular.version)) === '0.3.0');
   await game.shot('docs/screenshots/menu-1280x720.png');
 
   await page.locator('#how-btn').click();
@@ -119,8 +119,8 @@ try {
   check('solver line wins journey III in par',
     s.status === 'won' && s.turn === LEVELS[2].par, JSON.stringify(s));
 
-  // solver lines win journeys IV-VI through the real action path
-  for (const n of [4, 5, 6]) {
+  // solver lines win journeys IV-XII through the real action path
+  for (const n of [4, 5, 6, 7, 8, 9, 10, 11, 12]) {
     await page.evaluate(({ n: ln, actions }) => {
       window.__funicular.start(ln);
       for (const a of actions) window.__funicular.act(a);
@@ -163,6 +163,22 @@ try {
     /cabins hold 6/.test(await page.locator('#journey-sub').innerText()) &&
     /cable allows/.test(await page.locator('#journey-sub').innerText()));
   await game.shot('docs/screenshots/journey6-1280x720.png');
+
+  // deep link into journey XII: 7 stations, 7 lines, ticket fits
+  await game.goto('?level=12&unlock=1');
+  s = await state();
+  check('deep link ?level=12 starts journey XII',
+    s.level === 12 && s.mode === 'playing');
+  check('7 manifest lines on journey XII',
+    (await page.locator('.manifest-line').count()) === 7);
+  check('journey XII ticket fits 720p without scroll',
+    await page.evaluate(() => {
+      const t = document.getElementById('ticket');
+      return t.scrollHeight <= t.clientHeight + 1;
+    }));
+  check('journey XII sub names cabins of four',
+    /cabins hold 4/.test(await page.locator('#journey-sub').innerText()));
+  await game.shot('docs/screenshots/journey12-1280x720.png');
 
   check('zero console/page errors', game.errors.length === 0,
     game.errors.join(' | '));

@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.2.0 — bot gates + solver
+// The Funicular Keeper v0.3.0 — bot gates + solver
 // certification. Exact A* par per journey, replayed through
 // the real sim; random / no-input / one-strategy bots must
 // lose every journey. Binding-system variants must stay
