@@ -1,0 +1,18 @@
+{
+  "description": "The Funicular Keeper — a 3D alpine funicular counterweight puzzle. Load the cabins, mind the balance, and haul every fare and crate home before the daylight runs out.",
+  "devDependencies": { "playwright-core": "^1.49.0" },
+  "license": "MIT",
+  "name": "funicular-keeper",
+  "private": true,
+  "scripts": {
+    "bot": "node tests/bot.js",
+    "render-check": "node tests/render-check.js",
+    "screenshots": "node tests/screenshots.js",
+    "serve": "python3 -m http.server 8996",
+    "smoke": "node tests/smoke.js",
+    "tail-check": "node tests/tail-check.js",
+    "test": "node tests/smoke.js && node tests/bot.js && node tests/tail-check.js"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

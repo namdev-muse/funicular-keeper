@@ -1,0 +1,318 @@
+// The Funicular Keeper v0.1.0 — pure simulation. No DOM, no
+// randomness. One readable verb: dispatch the funicular. Two
+// cabins hang on one cable over a slope of stations; hauling
+// the red cabin one station up hauls the cream cabin one
+// station down, and vice versa. Load and unload passengers and
+// crates at stations to keep the counterweight honest: a
+// dispatch is refused (named, free) when the cabins' weights
+// differ by more than the balance limit. Deliver every fare
+// and crate to its station before the daylight runs out.
+//
+// Depth systems are bound here from M1 and sealed in the
+// shipped levels ("?" chips, tells drawn) until M4 unseals
+// them one at a time:
+//   wind  — gusts on a schedule add effective weight to
+//           whichever cabin rides uppermost (taught VII).
+//   ice   — after idle turns the cable ices; the next dispatch
+//           slips a turn unless the keeper sands first (VIII).
+//   brake — consecutive dispatches heat the brake drum; at
+//           full heat a dispatch is refused until it cools (IX).
+// Combined X–XII. Solver: exact BFS over the full sim state
+// (cabin position, every item's berth, system phase), replayed
+// through applyAction for certification.
+
+export const VERSION = '0.1.0';
+
+const sealed = { wind: false, ice: false, brake: false };
+
+export const LEVELS = [
+  {
+    n: 1, name: 'The First Haul', sub: 'Dawn over the valley · Journey I',
+    stations: ['Valley', 'Pine Halt', 'Summit'],
+    balance: 1, capacity: 5, par: 8, limit: 11, rules: { ...sealed },
+    items: [
+      { id: 'ada', name: 'Ada the schoolmistress', kind: 'passenger', weight: 2, from: 0, to: 2 },
+      { id: 'cheese', name: 'a wheel of mountain cheese', kind: 'crate', weight: 2, from: 2, to: 0 },
+      { id: 'letters', name: 'a sack of letters', kind: 'crate', weight: 1, from: 1, to: 0 },
+    ],
+    hint: 'Load Ada below and the cheese above (click their manifest lines), haul up to Pine Halt, and give the letters to the cream cabin heading down.',
+  },
+  {
+    n: 2, name: 'The Passing Loop', sub: 'Pines either side · Journey II',
+    stations: ['Valley', 'Pine Halt', 'Larch Halt', 'Summit'],
+    balance: 2, capacity: 5, par: 13, limit: 16, rules: { ...sealed },
+    items: [
+      { id: 'bruno', name: 'Bruno the postman', kind: 'passenger', weight: 2, from: 0, to: 3 },
+      { id: 'skis', name: 'a bundle of skis', kind: 'crate', weight: 1, from: 1, to: 3 },
+      { id: 'stove', name: 'the summit stove', kind: 'crate', weight: 3, from: 3, to: 0 },
+      { id: 'marta', name: 'Marta the goatherd', kind: 'passenger', weight: 1, from: 2, to: 0 },
+      { id: 'preserves', name: 'a crate of preserves', kind: 'crate', weight: 1, from: 1, to: 0 },
+    ],
+    hint: 'The cabins pass each other mid-slope. Board the halts on the way through — a fare left standing costs a whole extra haul.',
+  },
+  {
+    n: 3, name: 'The Keeper’s Manifest', sub: 'First snow on the ridge · Journey III',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Summit'],
+    balance: 2, capacity: 5, par: 18, limit: 25, rules: { ...sealed },
+    items: [
+      { id: 'clara', name: 'Clara the violinist', kind: 'passenger', weight: 2, from: 0, to: 4 },
+      { id: 'lamp-oil', name: 'a crate of lamp oil', kind: 'crate', weight: 2, from: 0, to: 3 },
+      { id: 'timber', name: 'a stack of larch timber', kind: 'crate', weight: 3, from: 4, to: 0 },
+      { id: 'otto', name: 'Otto the shepherd boy', kind: 'passenger', weight: 1, from: 4, to: 1 },
+      { id: 'elsa', name: 'Elsa the midwife', kind: 'passenger', weight: 2, from: 2, to: 4 },
+      { id: 'honey', name: 'a crate of honey jars', kind: 'crate', weight: 1, from: 2, to: 0 },
+    ],
+    hint: 'Six lines on the manifest and no cabin takes them all. Choose what rides first — what you leave behind, you haul for twice.',
+  },
+];
+
+export const SYSTEM_DEFAULTS = {
+  gustPeriod: 4, gustWeight: 2, iceIdle: 3, brakeMax: 3,
+};
+
+export function createState(level) {
+  return {
+    level: level.n, p: 0, turn: 0, status: 'playing',
+    items: level.items.map((it) => ({ id: it.id, loc: 'wait', station: it.from })),
+    heat: 0, idle: 0, sanded: false, lastEvent: null,
+  };
+}
+
+export const cabinPos = (level, state) => ({
+  A: state.p, B: level.stations.length - 1 - state.p,
+});
+
+export function cabinWeights(level, state) {
+  let A = 0, B = 0;
+  for (const s of state.items) {
+    const def = level.items.find((i) => i.id === s.id);
+    if (s.loc === 'A') A += def.weight;
+    if (s.loc === 'B') B += def.weight;
+  }
+  return { A, B };
+}
+
+// A gust binds on the dispatch taken when turn % period is the
+// last beat of the cycle, so the chip can count it down.
+export function gustDue(level, state) {
+  return !!(level.rules.wind &&
+    state.turn % SYSTEM_DEFAULTS.gustPeriod === SYSTEM_DEFAULTS.gustPeriod - 1);
+}
+export function turnsToGust(level, state) {
+  if (!level.rules.wind) return null;
+  const r = state.turn % SYSTEM_DEFAULTS.gustPeriod;
+  return (SYSTEM_DEFAULTS.gustPeriod - 1 - r + SYSTEM_DEFAULTS.gustPeriod) %
+    SYSTEM_DEFAULTS.gustPeriod;
+}
+export function isIced(level, state) {
+  return !!(level.rules.ice && state.idle >= SYSTEM_DEFAULTS.iceIdle && !state.sanded);
+}
+
+export function effectiveWeights(level, state) {
+  const w = cabinWeights(level, state);
+  const pos = cabinPos(level, state);
+  let gust = null;
+  if (gustDue(level, state) && pos.A !== pos.B) {
+    gust = pos.A > pos.B ? 'A' : 'B';
+    w[gust] += SYSTEM_DEFAULTS.gustWeight;
+  }
+  return { ...w, gust };
+}
+
+function clone(state) {
+  return { ...state, items: state.items.map((i) => ({ ...i })) };
+}
+
+function finish(level, s, event) {
+  s.lastEvent = event;
+  if (s.items.every((i) => i.loc === 'done')) s.status = 'won';
+  else if (s.turn >= level.limit) s.status = 'lost';
+  return s;
+}
+const deny = (state, message) => ({ ok: false, state, message });
+
+// Every action costs one turn except named denials, which are
+// free. Returns { ok, state, message, event } — state is a new
+// object on success, the untouched input on denial.
+export function applyAction(level, state, action) {
+  if (state.status !== 'playing') return deny(state, 'The journey is already settled.');
+  const pos = cabinPos(level, state);
+  const s = clone(state);
+
+  if (action.type === 'load' || action.type === 'unload') {
+    const idx = s.items.findIndex((i) => i.id === action.id);
+    if (idx < 0) return deny(state, 'That line is not on the manifest.');
+    const it = s.items[idx];
+    const def = level.items[idx];
+    if (action.type === 'load') {
+      if (it.loc === 'done') return deny(state, `${def.name} is already delivered.`);
+      if (it.loc !== 'wait') return deny(state, `${def.name} is already aboard.`);
+      // At the passing loop both cabins stand together: the
+      // keeper chooses (action.cabin); default red.
+      let cabin = null;
+      if (action.cabin === 'A' || action.cabin === 'B') {
+        if (pos[action.cabin] === it.station) cabin = action.cabin;
+      } else {
+        cabin = pos.A === it.station ? 'A' : pos.B === it.station ? 'B' : null;
+      }
+      if (!cabin) return deny(state,
+        `No cabin stands at ${level.stations[it.station]} — ${def.name} waits on the platform.`);
+      const w = cabinWeights(level, state);
+      if (w[cabin] + def.weight > level.capacity) return deny(state,
+        `The ${cabin === 'A' ? 'red' : 'cream'} cabin is full — ${def.weight} more would break her springs (capacity ${level.capacity}).`);
+      it.loc = cabin; it.station = null;
+      s.turn++; s.idle++; s.heat = Math.max(0, s.heat - 1);
+      return { ok: true, state: finish(level, s, 'load'),
+        message: `${def.name} boards the ${cabin === 'A' ? 'red' : 'cream'} cabin at ${level.stations[pos[cabin]]}.` };
+    }
+    if (it.loc !== 'A' && it.loc !== 'B') return deny(state, `${def.name} is not aboard.`);
+    const at = pos[it.loc];
+    const delivered = at === def.to;
+    it.loc = delivered ? 'done' : 'wait';
+    it.station = delivered ? null : at;
+    s.turn++; s.idle++; s.heat = Math.max(0, s.heat - 1);
+    return { ok: true, state: finish(level, s, delivered ? 'deliver' : 'unload'),
+      message: delivered
+        ? `${def.name} delivered to ${level.stations[at]}.`
+        : `${def.name} steps off at ${level.stations[at]} to wait.` };
+  }
+
+  if (action.type === 'dispatch') {
+    const dir = action.dir === 'down' ? -1 : 1;
+    const next = state.p + dir;
+    if (next < 0 || next > level.stations.length - 1) return deny(state,
+      dir > 0 ? 'The red cabin already stands at the summit buffer.'
+              : 'The red cabin already stands at the valley buffer.');
+    if (level.rules.brake && state.heat >= SYSTEM_DEFAULTS.brakeMax) return deny(state,
+      'The brake drum glows — let her cool a turn before the next haul.');
+    const w = effectiveWeights(level, state);
+    const diff = Math.abs(w.A - w.B);
+    if (diff > level.balance) return deny(state,
+      `The cable strains and holds: ${w.A} against ${w.B} — a difference of ${diff}, and the keeper allows ${level.balance}.` +
+      (w.gust ? ' The gust on the upper cabin counts against you.' : ''));
+    s.turn++;
+    if (isIced(level, state)) {
+      s.idle = 0; s.sanded = false;
+      s.heat = Math.max(0, s.heat - 1);
+      return { ok: true, state: finish(level, s, 'slip'),
+        message: 'The iced cable slips — the cabins shudder and stay. Sand her first next time.' };
+    }
+    s.p = next; s.idle = 0; s.sanded = false;
+    if (level.rules.brake) s.heat = state.heat + 1;
+    const np = cabinPos(level, s);
+    return { ok: true, state: finish(level, s, 'dispatch'),
+      message: `Haul ${dir > 0 ? 'up' : 'down'} — red to ${level.stations[np.A]}, cream to ${level.stations[np.B]}.` };
+  }
+
+  if (action.type === 'sand') {
+    if (!level.rules.ice) return deny(state,
+      'The sand bucket stays sealed — no ice rule binds on this journey yet.');
+    if (state.sanded) return deny(state, 'The cable is already sanded.');
+    s.turn++; s.idle++; s.sanded = true;
+    s.heat = Math.max(0, s.heat - 1);
+    return { ok: true, state: finish(level, s, 'sand'),
+      message: 'Sand scattered along the cable — she will bite on the next haul.' };
+  }
+
+  if (action.type === 'wait') {
+    s.turn++; s.idle++;
+    s.heat = Math.max(0, s.heat - 1);
+    return { ok: true, state: finish(level, s, 'wait'),
+      message: 'The keeper watches the light change. A turn of daylight passes.' };
+  }
+
+  return deny(state, 'The keeper does not know that order.');
+}
+
+export function rankFor(level, turn) {
+  if (turn <= level.par + 2) return 'S';
+  if (turn <= level.par + Math.max(2, Math.ceil((level.limit - level.par) * 2 / 3))) return 'A';
+  return 'B';
+}
+
+function stateKey(level, s) {
+  const phase = level.rules.wind ? s.turn % SYSTEM_DEFAULTS.gustPeriod : 0;
+  return [s.p, phase, s.heat, Math.min(s.idle, SYSTEM_DEFAULTS.iceIdle),
+    s.sanded ? 1 : 0,
+    ...s.items.map((i) => i.loc === 'wait' ? 'w' + i.station : i.loc)].join('|');
+}
+
+export function legalActions(level, state) {
+  const acts = [];
+  const pos = cabinPos(level, state);
+  for (const it of state.items) {
+    if (it.loc === 'wait') {
+      if (pos.A === it.station && pos.B === it.station) {
+        acts.push({ type: 'load', id: it.id, cabin: 'A' },
+                  { type: 'load', id: it.id, cabin: 'B' });
+      } else acts.push({ type: 'load', id: it.id });
+    }
+    if (it.loc === 'A' || it.loc === 'B') acts.push({ type: 'unload', id: it.id });
+  }
+  acts.push({ type: 'dispatch', dir: 'up' }, { type: 'dispatch', dir: 'down' });
+  if (level.rules.ice) acts.push({ type: 'sand' });
+  if (level.rules.wind || level.rules.brake || level.rules.ice) {
+    acts.push({ type: 'wait' });
+  }
+  return acts;
+}
+
+// Exact shortest line by A* over the full sim state. The
+// heuristic is admissible: every undelivered line still owes
+// its unload (and its load, if waiting), plus at least the
+// largest single item's minimum remaining hauls.
+function heuristic(level, s) {
+  const N = level.stations.length;
+  let owed = 0, hauls = 0;
+  s.items.forEach((it, i) => {
+    if (it.loc === 'done') return;
+    const def = level.items[i];
+    owed += 1; // the unload
+    if (it.loc === 'wait') {
+      owed += 1; // the load
+      const viaA = Math.abs(s.p - it.station) + Math.abs(it.station - def.to);
+      const viaB = Math.abs(s.p - (N - 1 - it.station)) +
+        Math.abs((N - 1 - it.station) - (N - 1 - def.to));
+      hauls = Math.max(hauls, Math.min(viaA, viaB));
+    } else {
+      const drop = it.loc === 'A' ? def.to : N - 1 - def.to;
+      hauls = Math.max(hauls, Math.abs(s.p - drop));
+    }
+  });
+  return owed + hauls;
+}
+
+export function solve(level, maxTurns = 200) {
+  const start = createState(level);
+  const best = new Map([[stateKey(level, start), 0]]);
+  const open = [{ state: start, path: [], g: 0, f: heuristic(level, start) }];
+  while (open.length) {
+    let bi = 0;
+    for (let i = 1; i < open.length; i++) if (open[i].f < open[bi].f) bi = i;
+    const node = open.splice(bi, 1)[0];
+    if (node.state.status === 'won') return { par: node.g, path: node.path };
+    if (node.state.status !== 'playing' || node.g >= maxTurns) continue;
+    if (node.g > (best.get(stateKey(level, node.state)) ?? Infinity)) continue;
+    for (const a of legalActions(level, node.state)) {
+      const r = applyAction(level, node.state, a);
+      if (!r.ok) continue;
+      const g = node.g + 1;
+      const k = stateKey(level, r.state);
+      if (g >= (best.get(k) ?? Infinity)) continue;
+      best.set(k, g);
+      open.push({ state: r.state, path: [...node.path, a], g,
+        f: g + heuristic(level, r.state) });
+    }
+  }
+  return { par: Infinity, path: null };
+}
+
+export function replay(level, path) {
+  let s = createState(level);
+  for (const a of path) {
+    const r = applyAction(level, s, a);
+    if (!r.ok) return { ok: false, state: s, message: r.message };
+    s = r.state;
+  }
+  return { ok: s.status === 'won', state: s };
+}
