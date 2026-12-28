@@ -54,3 +54,25 @@ uploads, verifies live, and playtests Journey I for the FUN gate.
   journeys.
 - Solver open list is now a binary heap (Journey VI par search
   4.3s → ~0.3s, still exact A*).
+
+## v0.3.0 — M3 twelve journeys (2026-12-29, 02:20 run)
+
+- **Journeys VII–XII laid out, systems still sealed:** VII The
+  Windsock Stirs (par 18/22, cabins of four), VIII The Frozen
+  Cable (21/26), IX The Hot Drum (22/27), X All Three Weathers
+  (24/30, seven lines in cabins of four), XI The Quiet Hour
+  (17/21, the rest beat — roomy cabins, kind cable), XII The
+  Keeper's Day (26/33, seven stations with Cairn Halt, cabins of
+  four). Sawtooth: rest after VI, climb VII–X, lull XI, climax
+  XII. All solver-certified exact A*, replayed; random 0/300,
+  no-input, dispatch-spam, greedy and haul-up-only bots lose
+  VII–XII (bot 99 passed).
+- **Shaped for M4:** under binding rules VIII's par moves under
+  each system alone (21→22 wind/ice/brake, 23 combined), X moves
+  under ice/brake (24→26/25, 27 combined) and XII under all
+  three (26→27/28/28, 31 combined). VII (wind) and IX (brake)
+  pars do not move yet — M4 purpose-builds those manifests, as
+  planned, and proves load-bearing by ablation.
+- **Baseline visual scorecard** on active-play captures logged in
+  the M3 milestone log (1280×720 + portrait, late journey +
+  daylight loss + haul sequence).
