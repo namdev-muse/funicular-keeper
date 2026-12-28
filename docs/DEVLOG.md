@@ -76,3 +76,28 @@ uploads, verifies live, and playtests Journey I for the FUN gate.
 - **Baseline visual scorecard** on active-play captures logged in
   the M3 milestone log (1280×720 + portrait, late journey +
   daylight loss + haul sequence).
+
+## v0.4.0 — M4 depth unsealed (2026-12-29, 04:20 run)
+
+- **Wind VII, ice VIII, brake IX taught one at a time, combined
+  X–XII** (XI stays the rest beat: all three bind, par unmoved).
+  Live chips own their countdowns: gust beat, idle/iced/sanded,
+  brake heat — urgent states punch red, and the balance note names
+  which cabin the gust loads. Tells react: the windsock streams
+  harder as the gust nears, the cable pales when iced and reads
+  brass-warm when sanded, the brake drum glows with heat, and the
+  Sand lever demands attention when she is iced.
+- **Purpose-built manifests:** Jonas the woodcutter now weighs 2
+  (VII) and Lena the stationmaster starts at the Summit (IX), so
+  wind and brake move par. **Ablation evidence:** sealed → binding
+  par VII 19→20 (wind), VIII 21→22 (ice), IX 22→24 (brake),
+  X 24→27 and XII 26→31 (all three); the sealed-optimal line
+  replayed under shipped rules fails VII, VIII, IX, X and XII by
+  name (gust strain / buffer / glowing drum). One-strategy bots
+  still lose X–XII (random 0/300, spam, greedy, haul-up-only).
+- **Ice rule sharpened:** a slip no longer clears the ice — she
+  stays iced until sanded, so sanding (ideally while loading) is
+  strictly better than slipping. Sanding also cools the brake and
+  shifts the gust beat, so in X–XII one turn answers two rules.
+- Pars re-certified exact A* under binding rules: VII 20/24,
+  VIII 22/26, IX 24/28, X 27/32, XI 17/21, XII 31/36.
