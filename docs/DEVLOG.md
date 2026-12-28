@@ -101,3 +101,31 @@ uploads, verifies live, and playtests Journey I for the FUN gate.
   shifts the gust beat, so in X–XII one turn answers two rules.
 - Pars re-certified exact A* under binding rules: VII 20/24,
   VIII 22/26, IX 24/28, X 27/32, XI 17/21, XII 31/36.
+
+## v0.5.0 — M5 PEAK graphics + menu max-out (2026-12-29, 06:20 run)
+
+- **Authored world pass:** gradient dawn sky dome with sun glow,
+  two layered ridge silhouettes + pine forest at their base,
+  undulating snow slope with rock outcrops, foreground fence with
+  lit lamps, snowdrifts and village chalets. The plain grey cliff
+  slab and cone peaks are gone.
+- **Procedural materials everywhere:** snow sparkle/drifts, timber
+  planks with grain and nails, roof shingles, rock strata, and
+  panelled cabin liveries (red A / cream B with contrasting roofs,
+  brass waist rail, door, mullioned lit windows, letter plates,
+  lamp glow) so the cream cabin reads against snow at a glance.
+- **Track rebuilt:** ballast bed, timber sleepers, steel rails and
+  a real dark-iron cable (pales when iced, brass-warm when sanded)
+  on support posts. Station signs are gantries above the cabins,
+  platforms gained painted edges, struts, barrels and lamp glow.
+- **Ticket/UI:** balance beam layout fixed (note owned below the
+  beam, never overlapping the weights), custom SVG fare icons
+  replace emoji, controls sit on one row at 1280 wide, floaters
+  are legible pills that stagger instead of stacking, journey
+  cards show station dots + par, menu mark is a drawn cabin pair,
+  and ticket/controls/menu animate in. Camera reframed so the
+  valley cabin clears the ticket; portrait pulls back to fit.
+- **Juice:** delivery and win particle bursts at the station,
+  warmer dawn key light with bounce fill, round-sprite snowfall.
+- Sim untouched: pars, ablation and bot gates unchanged
+  (smoke 38, bot 110, tail-check 35, render-check extended).
