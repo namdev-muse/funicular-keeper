@@ -43,7 +43,7 @@ Each system is load-bearing by ablation: the sealed-optimal line
 fails its teaching journey (wind +1 par, ice +1, brake +2;
 combined X +3, XII +5; XI is the rest beat, par unmoved).
 
-## Journeys (v0.4.0)
+## Journeys (v0.5.0)
 
 | Journey | Name | Stations | Par | Daylight |
 |---|---|---|---|---|

@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.4.0 — pure simulation. No DOM, no
+// The Funicular Keeper v0.5.0 — pure simulation. No DOM, no
 // randomness. One readable verb: dispatch the funicular. Two
 // cabins hang on one cable over a slope of stations; hauling
 // the red cabin one station up hauls the cream cabin one
@@ -20,7 +20,7 @@
 // (cabin position, every item's berth, system phase), replayed
 // through applyAction for certification.
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 const sealed = { wind: false, ice: false, brake: false };
 
