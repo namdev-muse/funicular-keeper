@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.1.0 — headless render check: menu
+// The Funicular Keeper v0.2.0 — headless render check: menu
 // over the live slope, cards, HUD ticket, manifest load,
 // balance denial, solver-line win, daylight loss, pause /
 // settings, deep links, portrait + ultrawide, zero errors.
@@ -20,13 +20,13 @@ try {
   check('title reads The Funicular Keeper',
     (await page.locator('.title').innerText()).includes('Funicular'));
   check('12 journey cards', (await page.locator('.journey-card').count()) === 12);
-  check('3 cards open at M1, 9 sealed',
-    (await page.locator('.journey-card:not([disabled])').count()) === 3 &&
-    (await page.locator('.journey-card[disabled]').count()) === 9);
+  check('6 cards open at M2, 6 sealed',
+    (await page.locator('.journey-card:not([disabled])').count()) === 6 &&
+    (await page.locator('.journey-card[disabled]').count()) === 6);
   check('sealed rule chips in menu',
     (await page.locator('#menu-chips .chip.sealed').count()) === 4);
-  check('hook version 0.1.0',
-    (await page.evaluate(() => window.__funicular.version)) === '0.1.0');
+  check('hook version 0.2.0',
+    (await page.evaluate(() => window.__funicular.version)) === '0.2.0');
   await game.shot('docs/screenshots/menu-1280x720.png');
 
   await page.locator('#how-btn').click();
@@ -119,6 +119,18 @@ try {
   check('solver line wins journey III in par',
     s.status === 'won' && s.turn === LEVELS[2].par, JSON.stringify(s));
 
+  // solver lines win journeys IV-VI through the real action path
+  for (const n of [4, 5, 6]) {
+    await page.evaluate(({ n: ln, actions }) => {
+      window.__funicular.start(ln);
+      for (const a of actions) window.__funicular.act(a);
+    }, { n, actions: solve(LEVELS[n - 1]).path });
+    await page.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
+    s = await state();
+    check(`solver line wins journey ${n} in par`,
+      s.status === 'won' && s.turn === LEVELS[n - 1].par, JSON.stringify(s));
+  }
+
   // daylight loss by waiting
   await page.evaluate(() => {
     window.__funicular.start(1);
@@ -139,6 +151,18 @@ try {
   check('6 manifest lines on journey III',
     (await page.locator('.manifest-line').count()) === 6);
   await game.shot('docs/screenshots/journey3-1280x720.png');
+
+  // deep link into journey VI: 7 lines, allowance owned by the ticket
+  await game.goto('?level=6&unlock=1');
+  s = await state();
+  check('deep link ?level=6 starts journey VI',
+    s.level === 6 && s.mode === 'playing');
+  check('7 manifest lines on journey VI',
+    (await page.locator('.manifest-line').count()) === 7);
+  check('ticket names capacity + cable allowance',
+    /cabins hold 6/.test(await page.locator('#journey-sub').innerText()) &&
+    /cable allows/.test(await page.locator('#journey-sub').innerText()));
+  await game.shot('docs/screenshots/journey6-1280x720.png');
 
   check('zero console/page errors', game.errors.length === 0,
     game.errors.join(' | '));

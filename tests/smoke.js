@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.1.0 — smoke tests: pure sim rules,
+// The Funicular Keeper v0.2.0 — smoke tests: pure sim rules,
 // named free denials, sealed depth systems binding correctly.
 import {
   VERSION, LEVELS, createState, applyAction, cabinPos,
@@ -11,9 +11,9 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 const L1 = LEVELS[0], L2 = LEVELS[1], L3 = LEVELS[2];
-check('VERSION 0.1.0', VERSION === '0.1.0');
-check('3 journeys at M1', LEVELS.length === 3);
-check('all systems sealed at M1',
+check('VERSION 0.2.0', VERSION === '0.2.0');
+check('6 journeys at M2', LEVELS.length === 6);
+check('all systems sealed at M2',
   LEVELS.every((l) => !l.rules.wind && !l.rules.ice && !l.rules.brake));
 
 // start state
@@ -81,7 +81,7 @@ check('waiting out the daylight loses', s.status === 'lost' && s.turn === L1.lim
 r = applyAction(L1, s, { type: 'wait' });
 check('settled journey refuses orders', !r.ok);
 
-// sand sealed at M1
+// sand sealed at M2
 r = applyAction(L1, createState(L1), { type: 'sand' });
 check('sand bucket sealed denial', !r.ok && /sealed/.test(r.message));
 
