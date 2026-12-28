@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.2.0 — pure simulation. No DOM, no
+// The Funicular Keeper v0.3.0 — pure simulation. No DOM, no
 // randomness. One readable verb: dispatch the funicular. Two
 // cabins hang on one cable over a slope of stations; hauling
 // the red cabin one station up hauls the cream cabin one
@@ -21,7 +21,7 @@
 // (cabin position, every item's berth, system phase), replayed
 // through applyAction for certification.
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 const sealed = { wind: false, ice: false, brake: false };
 
@@ -104,6 +104,92 @@ export const LEVELS = [
       { id: 'spring-water', name: 'a crate of bottled spring water', kind: 'crate', weight: 2, from: 4, to: 0 },
     ],
     hint: 'Seven lines and the whole mountain to cross — twice. Send the heavy mast down against a laden cabin coming up, and board every halt on the way through.',
+  },
+  {
+    n: 7, name: 'The Windsock Stirs', sub: 'The sock streams sideways · Journey VII',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Summit'],
+    balance: 1, capacity: 4, par: 18, limit: 22, rules: { ...sealed },
+    items: [
+      { id: 'maren', name: 'Maren the signalwoman', kind: 'passenger', weight: 2, from: 0, to: 4 },
+      { id: 'signal-flags', name: 'a crate of signal flags', kind: 'crate', weight: 1, from: 0, to: 3 },
+      { id: 'water-barrel', name: 'the summit water barrel', kind: 'crate', weight: 3, from: 4, to: 0 },
+      { id: 'jonas', name: 'Jonas the woodcutter', kind: 'passenger', weight: 1, from: 4, to: 2 },
+      { id: 'charcoal', name: 'a sack of charcoal', kind: 'crate', weight: 2, from: 2, to: 4 },
+      { id: 'pine-resin', name: 'a bundle of pine resin', kind: 'crate', weight: 1, from: 1, to: 0 },
+    ],
+    hint: 'The windsock streams sideways, but the wind rule is still sealed. For now mind the small cabins — four apiece — and send the water barrel down against a laden cabin coming up.',
+  },
+  {
+    n: 8, name: 'The Frozen Cable', sub: 'Frost feathers the wire · Journey VIII',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
+    balance: 1, capacity: 5, par: 21, limit: 26, rules: { ...sealed },
+    items: [
+      { id: 'silas', name: 'Silas the ice-cutter', kind: 'passenger', weight: 2, from: 0, to: 5 },
+      { id: 'sandbags', name: 'a crate of sandbags', kind: 'crate', weight: 2, from: 0, to: 4 },
+      { id: 'lake-ice', name: 'a block of lake ice', kind: 'crate', weight: 3, from: 5, to: 0 },
+      { id: 'frost-rope', name: 'a coil of frost rope', kind: 'crate', weight: 1, from: 5, to: 1 },
+      { id: 'petra', name: 'Petra the ski teacher', kind: 'passenger', weight: 2, from: 2, to: 5 },
+      { id: 'logbook', name: 'the summit logbook', kind: 'crate', weight: 1, from: 3, to: 0 },
+    ],
+    hint: 'Frost feathers the cable and the sandbags ride up to Ridge Halt — the ice rule is still sealed, but board every halt on the way through or the daylight pays for it.',
+  },
+  {
+    n: 9, name: 'The Hot Drum', sub: 'The brake drum ticks as it cools · Journey IX',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
+    balance: 1, capacity: 5, par: 22, limit: 27, rules: { ...sealed },
+    items: [
+      { id: 'oskar', name: 'Oskar the brake-keeper', kind: 'passenger', weight: 2, from: 0, to: 5 },
+      { id: 'brake-shoes', name: 'a crate of worn brake shoes', kind: 'crate', weight: 3, from: 5, to: 0 },
+      { id: 'axle-grease', name: 'a barrel of axle grease', kind: 'crate', weight: 2, from: 0, to: 4 },
+      { id: 'dinner-pail', name: 'the summit dinner pail', kind: 'crate', weight: 1, from: 5, to: 1 },
+      { id: 'kindling', name: 'a bundle of kindling', kind: 'crate', weight: 1, from: 2, to: 5 },
+      { id: 'lena', name: 'Lena the stationmaster', kind: 'passenger', weight: 2, from: 3, to: 0 },
+    ],
+    hint: 'The brake drum ticks as it cools — its rule is still sealed. Long hauls both ways: load the termini heavy and let the halts ride the counterweight.',
+  },
+  {
+    n: 10, name: 'All Three Weathers', sub: 'Wind, ice and a hot drum · Journey X',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
+    balance: 1, capacity: 4, par: 24, limit: 30, rules: { ...sealed },
+    items: [
+      { id: 'ines', name: 'Ines the mapmaker', kind: 'passenger', weight: 2, from: 0, to: 5 },
+      { id: 'survey-stakes', name: 'a crate of survey stakes', kind: 'crate', weight: 1, from: 0, to: 4 },
+      { id: 'summit-bell', name: 'the old summit bell', kind: 'crate', weight: 3, from: 5, to: 0 },
+      { id: 'storm-rations', name: 'a sack of storm rations', kind: 'crate', weight: 1, from: 5, to: 2 },
+      { id: 'rudi', name: 'Rudi the muleteer', kind: 'passenger', weight: 2, from: 2, to: 5 },
+      { id: 'lamp-glass', name: 'a crate of lamp glass', kind: 'crate', weight: 1, from: 3, to: 0 },
+      { id: 'inn-ledger', name: 'the ridge inn ledger', kind: 'crate', weight: 2, from: 4, to: 1 },
+    ],
+    hint: 'Windsock, pale cable, ticking drum — all three tells at once, all still sealed. Seven lines in cabins of four: something must wait at a halt for the other cabin.',
+  },
+  {
+    n: 11, name: 'The Quiet Hour', sub: 'A lull between weathers · Journey XI',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
+    balance: 2, capacity: 6, par: 17, limit: 21, rules: { ...sealed },
+    items: [
+      { id: 'asta', name: 'Grandmother Asta', kind: 'passenger', weight: 2, from: 0, to: 5 },
+      { id: 'harmonium', name: 'the summit harmonium', kind: 'crate', weight: 3, from: 5, to: 0 },
+      { id: 'rowan-berries', name: 'a basket of rowan berries', kind: 'crate', weight: 1, from: 1, to: 5 },
+      { id: 'halt-clock', name: 'the larch-halt clock', kind: 'crate', weight: 1, from: 4, to: 0 },
+      { id: 'seed-potatoes', name: 'a sack of seed potatoes', kind: 'crate', weight: 2, from: 2, to: 4 },
+      { id: 'emil', name: "Emil the fiddler's apprentice", kind: 'passenger', weight: 2, from: 3, to: 1 },
+    ],
+    hint: 'A lull between weathers: roomy cabins and a kind cable. Enjoy it — plan the harmonium down against Asta up and the mountain does the rest.',
+  },
+  {
+    n: 12, name: "The Keeper's Day", sub: 'Every station, every weather · Journey XII',
+    stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Cairn Halt', 'Summit'],
+    balance: 1, capacity: 4, par: 26, limit: 33, rules: { ...sealed },
+    items: [
+      { id: 'wanda', name: 'Wanda the new keeper', kind: 'passenger', weight: 2, from: 0, to: 6 },
+      { id: 'brass-fittings', name: 'a crate of brass fittings', kind: 'crate', weight: 1, from: 0, to: 5 },
+      { id: 'cable-drum', name: 'the summit cable drum', kind: 'crate', weight: 3, from: 6, to: 0 },
+      { id: 'route-maps', name: 'a bundle of route maps', kind: 'crate', weight: 1, from: 6, to: 2 },
+      { id: 'caspar', name: 'Caspar the meteorologist', kind: 'passenger', weight: 2, from: 2, to: 6 },
+      { id: 'preserved-plums', name: 'a crate of preserved plums', kind: 'crate', weight: 1, from: 4, to: 0 },
+      { id: 'pine-coal', name: 'a sack of coal for Pine Halt', kind: 'crate', weight: 2, from: 5, to: 1 },
+    ],
+    hint: 'Seven stations, cabins of four, and every tell on the slope watching. Plan each counterweight two hauls ahead — what waits at Cairn Halt must still come home.',
   },
 ];
 

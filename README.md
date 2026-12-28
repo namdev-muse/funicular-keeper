@@ -36,7 +36,7 @@ before she slips), and the **hot brake** (consecutive hauls heat
 the drum) — combining from Journey X. Their tells already stand on
 the slope: the windsock, the pale cable, the brake drum.
 
-## Journeys (v0.2.0)
+## Journeys (v0.3.0)
 
 | Journey | Name | Stations | Par | Daylight |
 |---|---|---|---|---|
@@ -46,6 +46,12 @@ the slope: the windsock, the pale cable, the brake drum.
 | IV | The Heavy Sledge | 4 | 13 | 16 |
 | V | Market Morning | 5 | 20 | 25 |
 | VI | The Long Manifest | 6 | 26 | 33 |
+| VII | The Windsock Stirs | 5 | 18 | 22 |
+| VIII | The Frozen Cable | 6 | 21 | 26 |
+| IX | The Hot Drum | 6 | 22 | 27 |
+| X | All Three Weathers | 6 | 24 | 30 |
+| XI | The Quiet Hour | 6 | 17 | 21 |
+| XII | The Keeper's Day | 7 | 26 | 33 |
 
 Pars are exact: an A* solver over the full sim state (cabin
 position, every item's berth, system phase), replayed through the

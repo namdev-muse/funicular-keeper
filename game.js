@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.2.0 — Three.js shell over the pure
+// The Funicular Keeper v0.3.0 — Three.js shell over the pure
 // sim in physics.js. Alpine dawn: pine slope, snow ridge, red
 // and cream cabins on one cable, ticket-stub UI. Discrete taps
 // only (clicks / key taps); no oracle — the ticket shows
@@ -8,7 +8,7 @@ import {
   VERSION, LEVELS, createState, applyAction, cabinPos,
   cabinWeights, effectiveWeights, gustDue, turnsToGust,
   isIced, rankFor,
-} from './physics.js?v=0.2.0';
+} from './physics.js?v=0.3.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
