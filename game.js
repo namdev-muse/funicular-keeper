@@ -611,8 +611,9 @@ addEventListener('keydown', (e) => {
   else if (k === 'r') startLevel(level.n);
   else if (k === 'p') pauseGame();
   else if (k === 'escape') toMenu();
-  else if (/^[1-9]$/.test(k)) {
-    const it = state.items[+k - 1];
+  else if (/^[1-9]$/.test(k) || /^Digit[1-9]$/.test(e.code)) {
+    const digit = /^[1-9]$/.test(k) ? +k : +e.code.slice(5);
+    const it = state.items[digit - 1];
     if (it) toggleItem(it.id, e.shiftKey ? 'B' : undefined);
   } else return;
   e.preventDefault();
