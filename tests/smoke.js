@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.3.0 — smoke tests: pure sim rules,
+// The Funicular Keeper v0.4.0 — smoke tests: pure sim rules,
 // named free denials, sealed depth systems binding correctly.
 import {
   VERSION, LEVELS, createState, applyAction, cabinPos,
@@ -11,10 +11,14 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 const L1 = LEVELS[0], L2 = LEVELS[1], L3 = LEVELS[2];
-check('VERSION 0.3.0', VERSION === '0.3.0');
-check('12 journeys at M3', LEVELS.length === 12);
-check('all systems sealed at M3',
-  LEVELS.every((l) => !l.rules.wind && !l.rules.ice && !l.rules.brake));
+check('VERSION 0.4.0', VERSION === '0.4.0');
+check('12 journeys at M4', LEVELS.length === 12);
+check('I-VI sealed, VII wind, VIII ice, IX brake, X-XII all (M4)',
+  LEVELS.slice(0, 6).every((l) => !l.rules.wind && !l.rules.ice && !l.rules.brake) &&
+  LEVELS[6].rules.wind && !LEVELS[6].rules.ice && !LEVELS[6].rules.brake &&
+  LEVELS[7].rules.ice && !LEVELS[7].rules.wind && !LEVELS[7].rules.brake &&
+  LEVELS[8].rules.brake && !LEVELS[8].rules.wind && !LEVELS[8].rules.ice &&
+  LEVELS.slice(9).every((l) => l.rules.wind && l.rules.ice && l.rules.brake));
 
 // start state
 let s = createState(L1);
@@ -81,7 +85,7 @@ check('waiting out the daylight loses', s.status === 'lost' && s.turn === L1.lim
 r = applyAction(L1, s, { type: 'wait' });
 check('settled journey refuses orders', !r.ok);
 
-// sand sealed at M3
+// sand sealed where ice does not bind
 r = applyAction(L1, createState(L1), { type: 'sand' });
 check('sand bucket sealed denial', !r.ok && /sealed/.test(r.message));
 
@@ -108,6 +112,11 @@ check('cable iced after 3 idle turns', isIced(icy, s));
 r = applyAction(icy, s, { type: 'dispatch', dir: 'up' });
 check('iced dispatch slips, turn spent, no move',
   r.ok && r.state.p === 0 && r.state.turn === s.turn + 1 && /slips/.test(r.message));
+check('she stays iced after a slip (sanding is the only cure)',
+  isIced(icy, r.state));
+const slip2 = applyAction(icy, r.state, { type: 'dispatch', dir: 'up' });
+check('second iced haul slips again', slip2.ok && slip2.state.p === 0 &&
+  /slips/.test(slip2.message));
 s = createState(icy);
 s = applyAction(icy, s, { type: 'load', id: 'ada' }).state;
 s = applyAction(icy, s, { type: 'load', id: 'cheese' }).state;

@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.3.0 — bot gates + solver
+// The Funicular Keeper v0.4.0 — bot gates + solver
 // certification. Exact A* par per journey, replayed through
 // the real sim; random / no-input / one-strategy bots must
 // lose every journey. Binding-system variants must stay
@@ -22,6 +22,38 @@ for (const level of LEVELS) {
   check(`journey ${level.n} daylight limit above par, not trivial`,
     level.limit > level.par && level.limit <= level.par + 8,
     `par ${level.par} limit ${level.limit}`);
+}
+
+// ---- ablation: each system load-bearing on its teaching
+// journey; combined X/XII; XI is the rest beat (par unmoved).
+// The sealed-optimal line, replayed under shipped rules, must
+// fail — ignoring the system is not a winning strategy.
+for (const [n, sys, sealedPar] of [[7, 'wind', 19], [8, 'ice', 21], [9, 'brake', 22]]) {
+  const level = LEVELS[n - 1];
+  const sealed = structuredClone(level);
+  sealed.rules = { wind: false, ice: false, brake: false }; sealed.limit = 99;
+  const sp = solve(sealed);
+  check(`journey ${n} sealed par ${sealedPar}, ${sys} binding par ${level.par} (+${level.par - sealedPar})`,
+    sp.par === sealedPar && level.par > sealedPar);
+  check(`journey ${n} sealed-optimal line fails under ${sys}`,
+    !replay(level, sp.path).ok);
+}
+for (const [n, sealedPar] of [[10, 24], [12, 26]]) {
+  const level = LEVELS[n - 1];
+  const sealed = structuredClone(level);
+  sealed.rules = { wind: false, ice: false, brake: false }; sealed.limit = 99;
+  const sp = solve(sealed);
+  check(`journey ${n} all-systems par ${level.par} > sealed ${sealedPar} (+${level.par - sealedPar})`,
+    sp.par === sealedPar && level.par > sealedPar);
+  check(`journey ${n} sealed-optimal line fails under all three`,
+    !replay(level, sp.path).ok);
+}
+{
+  const level = LEVELS[10];
+  const sealed = structuredClone(level);
+  sealed.rules = { wind: false, ice: false, brake: false }; sealed.limit = 99;
+  check('journey XI rest beat: par unmoved under all three',
+    solve(sealed).par === level.par);
 }
 
 // binding variants of journey III stay solvable

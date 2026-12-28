@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.3.0 — headless render check: menu
+// The Funicular Keeper v0.4.0 — headless render check: menu
 // over the live slope, cards, HUD ticket, manifest load,
 // balance denial, solver-line win, daylight loss, pause /
 // settings, deep links, portrait + ultrawide, zero errors.
@@ -20,13 +20,13 @@ try {
   check('title reads The Funicular Keeper',
     (await page.locator('.title').innerText()).includes('Funicular'));
   check('12 journey cards', (await page.locator('.journey-card').count()) === 12);
-  check('12 cards open at M3 under unlock, none sealed',
+  check('12 cards open at M4 under unlock, none sealed',
     (await page.locator('.journey-card:not([disabled])').count()) === 12 &&
     (await page.locator('.journey-card[disabled]').count()) === 0);
-  check('sealed rule chips in menu',
-    (await page.locator('#menu-chips .chip.sealed').count()) === 4);
-  check('hook version 0.3.0',
-    (await page.evaluate(() => window.__funicular.version)) === '0.3.0');
+  check('live rule chips in menu at M4',
+    (await page.locator('#menu-chips .chip.live').count()) === 4);
+  check('hook version 0.4.0',
+    (await page.evaluate(() => window.__funicular.version)) === '0.4.0');
   await game.shot('docs/screenshots/menu-1280x720.png');
 
   await page.locator('#how-btn').click();
@@ -130,6 +130,48 @@ try {
     check(`solver line wins journey ${n} in par`,
       s.status === 'won' && s.turn === LEVELS[n - 1].par, JSON.stringify(s));
   }
+
+  // M4: live chips own their countdowns on VII/VIII/IX
+  await page.evaluate(() => window.__funicular.start(7));
+  await page.waitForTimeout(500);
+  check('VII wind chip live with gust countdown',
+    /wind — gust in 3/.test(await page.locator('#rule-chips').innerText()) &&
+    (await page.locator('#rule-chips .chip.live').count()) === 1);
+  await page.evaluate(() => {
+    window.__funicular.act({ type: 'wait' });
+    window.__funicular.act({ type: 'wait' });
+    window.__funicular.act({ type: 'wait' });
+  });
+  await page.waitForTimeout(300);
+  check('VII gust chip urgent on the gust beat',
+    /GUST this haul/.test(await page.locator('#rule-chips').innerText()));
+  await game.shot('docs/screenshots/journey7-gust-1280x720.png');
+
+  await page.evaluate(() => {
+    window.__funicular.start(8);
+    window.__funicular.act({ type: 'wait' });
+    window.__funicular.act({ type: 'wait' });
+    window.__funicular.act({ type: 'wait' });
+  });
+  await page.waitForTimeout(400);
+  check('VIII ice chip ICED after 3 idle turns, sand button urgent',
+    /ICED/.test(await page.locator('#rule-chips').innerText()) &&
+    (await page.locator('#sand-btn.urgent').count()) === 1);
+  await press('f', 400);
+  check('VIII F sands the cable, chip owns it',
+    /sanded/.test(await page.locator('#rule-chips').innerText()));
+  await game.shot('docs/screenshots/journey8-iced-1280x720.png');
+
+  await page.evaluate(() => {
+    window.__funicular.start(9);
+    window.__funicular.act({ type: 'dispatch', dir: 'up' });
+    window.__funicular.act({ type: 'dispatch', dir: 'up' });
+    window.__funicular.act({ type: 'dispatch', dir: 'down' });
+  });
+  await page.waitForTimeout(400);
+  check('IX brake chip GLOWING at heat 3',
+    /GLOWING/.test(await page.locator('#rule-chips').innerText()));
+  await game.shot('docs/screenshots/journey9-brake-1280x720.png');
 
   // daylight loss by waiting
   await page.evaluate(() => {
