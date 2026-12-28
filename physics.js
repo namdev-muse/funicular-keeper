@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.3.0 — pure simulation. No DOM, no
+// The Funicular Keeper v0.4.0 — pure simulation. No DOM, no
 // randomness. One readable verb: dispatch the funicular. Two
 // cabins hang on one cable over a slope of stations; hauling
 // the red cabin one station up hauls the cream cabin one
@@ -8,9 +8,8 @@
 // differ by more than the balance limit. Deliver every fare
 // and crate to its station before the daylight runs out.
 //
-// Depth systems are bound here from M1 and sealed in the
-// shipped levels ("?" chips, tells drawn) until M4 unseals
-// them one at a time:
+// Depth systems bound at M1, unsealed at M4 one at a time
+// (wind VII, ice VIII, brake IX, combined X-XII; I-VI sealed):
 //   wind  — gusts on a schedule add effective weight to
 //           whichever cabin rides uppermost (taught VII).
 //   ice   — after idle turns the cable ices; the next dispatch
@@ -21,7 +20,7 @@
 // (cabin position, every item's berth, system phase), replayed
 // through applyAction for certification.
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 const sealed = { wind: false, ice: false, brake: false };
 
@@ -108,21 +107,21 @@ export const LEVELS = [
   {
     n: 7, name: 'The Windsock Stirs', sub: 'The sock streams sideways · Journey VII',
     stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Summit'],
-    balance: 1, capacity: 4, par: 18, limit: 22, rules: { ...sealed },
+    balance: 1, capacity: 4, par: 20, limit: 24, rules: { wind: true, ice: false, brake: false },
     items: [
       { id: 'maren', name: 'Maren the signalwoman', kind: 'passenger', weight: 2, from: 0, to: 4 },
       { id: 'signal-flags', name: 'a crate of signal flags', kind: 'crate', weight: 1, from: 0, to: 3 },
       { id: 'water-barrel', name: 'the summit water barrel', kind: 'crate', weight: 3, from: 4, to: 0 },
-      { id: 'jonas', name: 'Jonas the woodcutter', kind: 'passenger', weight: 1, from: 4, to: 2 },
+      { id: 'jonas', name: 'Jonas the woodcutter', kind: 'passenger', weight: 2, from: 4, to: 2 },
       { id: 'charcoal', name: 'a sack of charcoal', kind: 'crate', weight: 2, from: 2, to: 4 },
       { id: 'pine-resin', name: 'a bundle of pine resin', kind: 'crate', weight: 1, from: 1, to: 0 },
     ],
-    hint: 'The windsock streams sideways, but the wind rule is still sealed. For now mind the small cabins — four apiece — and send the water barrel down against a laden cabin coming up.',
+    hint: 'The wind wakes: every fourth beat a gust loads the upper cabin +2 (the chip counts it down). Haul on a gust beat only with the lower cabin heavier — or pass at Midway, where neither cabin rides upper.',
   },
   {
     n: 8, name: 'The Frozen Cable', sub: 'Frost feathers the wire · Journey VIII',
     stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
-    balance: 1, capacity: 5, par: 21, limit: 26, rules: { ...sealed },
+    balance: 1, capacity: 5, par: 22, limit: 26, rules: { wind: false, ice: true, brake: false },
     items: [
       { id: 'silas', name: 'Silas the ice-cutter', kind: 'passenger', weight: 2, from: 0, to: 5 },
       { id: 'sandbags', name: 'a crate of sandbags', kind: 'crate', weight: 2, from: 0, to: 4 },
@@ -131,26 +130,26 @@ export const LEVELS = [
       { id: 'petra', name: 'Petra the ski teacher', kind: 'passenger', weight: 2, from: 2, to: 5 },
       { id: 'logbook', name: 'the summit logbook', kind: 'crate', weight: 1, from: 3, to: 0 },
     ],
-    hint: 'Frost feathers the cable and the sandbags ride up to Ridge Halt — the ice rule is still sealed, but board every halt on the way through or the daylight pays for it.',
+    hint: 'The ice wakes: three turns without a haul and the cable ices — the next haul slips and she stays iced. Sand her first (F), ideally while you load, and board every halt on the way through.',
   },
   {
     n: 9, name: 'The Hot Drum', sub: 'The brake drum ticks as it cools · Journey IX',
     stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
-    balance: 1, capacity: 5, par: 22, limit: 27, rules: { ...sealed },
+    balance: 1, capacity: 5, par: 24, limit: 28, rules: { wind: false, ice: false, brake: true },
     items: [
       { id: 'oskar', name: 'Oskar the brake-keeper', kind: 'passenger', weight: 2, from: 0, to: 5 },
       { id: 'brake-shoes', name: 'a crate of worn brake shoes', kind: 'crate', weight: 3, from: 5, to: 0 },
       { id: 'axle-grease', name: 'a barrel of axle grease', kind: 'crate', weight: 2, from: 0, to: 4 },
       { id: 'dinner-pail', name: 'the summit dinner pail', kind: 'crate', weight: 1, from: 5, to: 1 },
       { id: 'kindling', name: 'a bundle of kindling', kind: 'crate', weight: 1, from: 2, to: 5 },
-      { id: 'lena', name: 'Lena the stationmaster', kind: 'passenger', weight: 2, from: 3, to: 0 },
+      { id: 'lena', name: 'Lena the stationmaster', kind: 'passenger', weight: 2, from: 5, to: 0 },
     ],
-    hint: 'The brake drum ticks as it cools — its rule is still sealed. Long hauls both ways: load the termini heavy and let the halts ride the counterweight.',
+    hint: 'The brake wakes: every haul heats the drum, and at heat 3 she refuses until a turn cools her. Loading, unloading or waiting (.) all cool her — plan the long run home in stretches.',
   },
   {
     n: 10, name: 'All Three Weathers', sub: 'Wind, ice and a hot drum · Journey X',
     stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
-    balance: 1, capacity: 4, par: 24, limit: 30, rules: { ...sealed },
+    balance: 1, capacity: 4, par: 27, limit: 32, rules: { wind: true, ice: true, brake: true },
     items: [
       { id: 'ines', name: 'Ines the mapmaker', kind: 'passenger', weight: 2, from: 0, to: 5 },
       { id: 'survey-stakes', name: 'a crate of survey stakes', kind: 'crate', weight: 1, from: 0, to: 4 },
@@ -160,12 +159,12 @@ export const LEVELS = [
       { id: 'lamp-glass', name: 'a crate of lamp glass', kind: 'crate', weight: 1, from: 3, to: 0 },
       { id: 'inn-ledger', name: 'the ridge inn ledger', kind: 'crate', weight: 2, from: 4, to: 1 },
     ],
-    hint: 'Windsock, pale cable, ticking drum — all three tells at once, all still sealed. Seven lines in cabins of four: something must wait at a halt for the other cabin.',
+    hint: 'All three weathers at once. Sanding also cools the drum and shifts the gust beat — one turn can answer two rules. Seven lines in cabins of four: something must wait at a halt.',
   },
   {
     n: 11, name: 'The Quiet Hour', sub: 'A lull between weathers · Journey XI',
     stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Summit'],
-    balance: 2, capacity: 6, par: 17, limit: 21, rules: { ...sealed },
+    balance: 2, capacity: 6, par: 17, limit: 21, rules: { wind: true, ice: true, brake: true },
     items: [
       { id: 'asta', name: 'Grandmother Asta', kind: 'passenger', weight: 2, from: 0, to: 5 },
       { id: 'harmonium', name: 'the summit harmonium', kind: 'crate', weight: 3, from: 5, to: 0 },
@@ -174,12 +173,12 @@ export const LEVELS = [
       { id: 'seed-potatoes', name: 'a sack of seed potatoes', kind: 'crate', weight: 2, from: 2, to: 4 },
       { id: 'emil', name: "Emil the fiddler's apprentice", kind: 'passenger', weight: 2, from: 3, to: 1 },
     ],
-    hint: 'A lull between weathers: roomy cabins and a kind cable. Enjoy it — plan the harmonium down against Asta up and the mountain does the rest.',
+    hint: 'A lull between weathers: all three rules bind, but roomy cabins and a kind cable forgive. Plan the harmonium down against Asta up and the mountain does the rest.',
   },
   {
     n: 12, name: "The Keeper's Day", sub: 'Every station, every weather · Journey XII',
     stations: ['Valley', 'Pine Halt', 'Midway', 'Larch Halt', 'Ridge Halt', 'Cairn Halt', 'Summit'],
-    balance: 1, capacity: 4, par: 26, limit: 33, rules: { ...sealed },
+    balance: 1, capacity: 4, par: 31, limit: 36, rules: { wind: true, ice: true, brake: true },
     items: [
       { id: 'wanda', name: 'Wanda the new keeper', kind: 'passenger', weight: 2, from: 0, to: 6 },
       { id: 'brass-fittings', name: 'a crate of brass fittings', kind: 'crate', weight: 1, from: 0, to: 5 },
@@ -189,7 +188,7 @@ export const LEVELS = [
       { id: 'preserved-plums', name: 'a crate of preserved plums', kind: 'crate', weight: 1, from: 4, to: 0 },
       { id: 'pine-coal', name: 'a sack of coal for Pine Halt', kind: 'crate', weight: 2, from: 5, to: 1 },
     ],
-    hint: 'Seven stations, cabins of four, and every tell on the slope watching. Plan each counterweight two hauls ahead — what waits at Cairn Halt must still come home.',
+    hint: 'Seven stations, cabins of four, and every weather binding. Plan each counterweight two hauls ahead — gust beat, iced cable and hot drum included — and bring Cairn Halt home.',
   },
 ];
 
@@ -319,7 +318,8 @@ export function applyAction(level, state, action) {
       (w.gust ? ' The gust on the upper cabin counts against you.' : ''));
     s.turn++;
     if (isIced(level, state)) {
-      s.idle = 0; s.sanded = false;
+      // she stays iced after a slip — sanding is the only cure
+      s.sanded = false;
       s.heat = Math.max(0, s.heat - 1);
       return { ok: true, state: finish(level, s, 'slip'),
         message: 'The iced cable slips — the cabins shudder and stay. Sand her first next time.' };

@@ -6,7 +6,7 @@
 <title>The Funicular Keeper</title>
 <meta name="description" content="A 3D alpine funicular counterweight puzzle. Load the cabins, mind the balance, and haul every fare and crate home before the daylight runs out.">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
 </script>
@@ -63,10 +63,10 @@
     <button id="play-btn" class="punch-btn big"><span>Take up the punch</span></button>
     <div id="journey-cards"></div>
     <div id="menu-chips">
-      <span class="chip sealed">? the wind · VII</span>
-      <span class="chip sealed">? ice on the cable · VIII</span>
-      <span class="chip sealed">? the hot brake · IX</span>
-      <span class="chip sealed">all three · X–XII</span>
+      <span class="chip live">the wind · VII</span>
+      <span class="chip live">ice on the cable · VIII</span>
+      <span class="chip live">the hot brake · IX</span>
+      <span class="chip live">all three · X–XII</span>
     </div>
     <div class="cover-foot">
       <button id="how-btn" class="ghost-btn">How to keep the cable</button>
@@ -95,11 +95,17 @@
     against par.</p>
     <p>Twelve journeys are punched on the season ticket, each opening
     as you clear the one before. From Journey VII three mountain
-    rules wake, one at a time — the <strong>wind</strong>, the
-    <strong>ice</strong>, and the <strong>hot brake</strong> — their
-    tells already stand on the slope: the windsock, the pale cable,
-    the brake drum. For now they are sealed, and the mountain is
-    kind.</p>
+    rules wake, one at a time. The <strong>wind</strong> (VII):
+    every fourth beat a gust loads the upper cabin +2 — the chip on
+    your ticket counts it down, and at the passing loop neither
+    cabin rides upper. The <strong>ice</strong> (VIII): three turns
+    without a haul and the cable ices; the next haul slips and she
+    stays iced until you sand her (<strong>F</strong>). The
+    <strong>hot brake</strong> (IX): every haul heats the drum, and
+    at heat 3 she refuses until a loading, unloading or waiting
+    turn cools her. From Journey X all three bind at once — and
+    sanding also cools the drum and shifts the gust beat, so one
+    turn can answer two rules.</p>
     <p><strong>R</strong> works the journey anew, <strong>P</strong>
     pauses, <strong>M</strong> mutes, <strong>.</strong> waits a
     turn, <strong>F</strong> sands the cable.</p>
@@ -147,6 +153,6 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>

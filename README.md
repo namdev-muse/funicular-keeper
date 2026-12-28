@@ -30,13 +30,20 @@ line on the manifest home before the daylight runs out.
   `F` sands the cable.
 
 Twelve journeys are punched on the season ticket. From Journey VII
-three mountain rules wake one at a time — the **wind** (gusts load
-the upper cabin), **ice on the cable** (idle turns ice her; sand
-before she slips), and the **hot brake** (consecutive hauls heat
-the drum) — combining from Journey X. Their tells already stand on
-the slope: the windsock, the pale cable, the brake drum.
+three mountain rules wake one at a time. The **wind** (VII): every
+fourth beat a gust loads the upper cabin +2 — the ticket chip
+counts it down, and at the passing loop neither cabin rides upper.
+The **ice** (VIII): three turns without a haul and the cable ices;
+the next haul slips and she stays iced until you sand her (`F`).
+The **hot brake** (IX): every haul heats the drum, and at heat 3
+she refuses until a loading, unloading or waiting turn cools her.
+From Journey X all three bind at once — and sanding also cools the
+drum and shifts the gust beat, so one turn can answer two rules.
+Each system is load-bearing by ablation: the sealed-optimal line
+fails its teaching journey (wind +1 par, ice +1, brake +2;
+combined X +3, XII +5; XI is the rest beat, par unmoved).
 
-## Journeys (v0.3.0)
+## Journeys (v0.4.0)
 
 | Journey | Name | Stations | Par | Daylight |
 |---|---|---|---|---|
@@ -46,12 +53,12 @@ the slope: the windsock, the pale cable, the brake drum.
 | IV | The Heavy Sledge | 4 | 13 | 16 |
 | V | Market Morning | 5 | 20 | 25 |
 | VI | The Long Manifest | 6 | 26 | 33 |
-| VII | The Windsock Stirs | 5 | 18 | 22 |
-| VIII | The Frozen Cable | 6 | 21 | 26 |
-| IX | The Hot Drum | 6 | 22 | 27 |
-| X | All Three Weathers | 6 | 24 | 30 |
+| VII | The Windsock Stirs — wind wakes | 5 | 20 | 24 |
+| VIII | The Frozen Cable — ice wakes | 6 | 22 | 26 |
+| IX | The Hot Drum — brake wakes | 6 | 24 | 28 |
+| X | All Three Weathers | 6 | 27 | 32 |
 | XI | The Quiet Hour | 6 | 17 | 21 |
-| XII | The Keeper's Day | 7 | 26 | 33 |
+| XII | The Keeper's Day | 7 | 31 | 36 |
 
 Pars are exact: an A* solver over the full sim state (cabin
 position, every item's berth, system phase), replayed through the
@@ -67,7 +74,7 @@ fails from II on.
   mouse+keyboard; discrete taps only.
 - `physics.js` — pure deterministic sim (no DOM, no randomness):
   cabins, balance, manifest, daylight, ranks, and the three depth
-  systems bound but sealed until M4.
+  systems (sealed I–VI, unsealed VII–XII).
 - `game.js` — Three.js shell: authored cabins/stations/chalets,
   ACES tone mapping, shadows, snowfall, ticket-stub UI kit
   (cream card, pine ink, cabin-red seals), synthesized Web Audio.

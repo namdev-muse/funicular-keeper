@@ -1,4 +1,4 @@
-// The Funicular Keeper v0.3.0 — Three.js shell over the pure
+// The Funicular Keeper v0.4.0 — Three.js shell over the pure
 // sim in physics.js. Alpine dawn: pine slope, snow ridge, red
 // and cream cabins on one cable, ticket-stub UI. Discrete taps
 // only (clicks / key taps); no oracle — the ticket shows
@@ -8,7 +8,7 @@ import {
   VERSION, LEVELS, createState, applyAction, cabinPos,
   cabinWeights, effectiveWeights, gustDue, turnsToGust,
   isIced, rankFor,
-} from './physics.js?v=0.3.0';
+} from './physics.js?v=0.4.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
@@ -305,7 +305,7 @@ function buildWorld(level) {
   windsock.add(sock); windsock.userData.sock = sock;
   world.add(windsock);
   brakeDrum = new THREE.Group(); brakeDrum.position.set(top.x + 1.8, top.y + 1.1, -3.2);
-  const drum = cyl(0.85, 0.85, 0.7, M.iron, 0, 0, 0, 20); drum.rotation.x = Math.PI / 2;
+  const drum = cyl(0.85, 0.85, 0.7, M.iron.clone(), 0, 0, 0, 20); brakeDrum.userData.drum = drum; drum.rotation.x = Math.PI / 2;
   brakeDrum.add(drum);
   for (let i = 0; i < 6; i++) {
     const spoke = box(0.12, 1.9, 0.1, M.brass, 0, 0, 0.42);
@@ -393,14 +393,29 @@ function placeActors(time) {
 // ---------- HUD ----------
 function chipsHTML() {
   const r = level.rules;
-  const chip = (on, label, extra = '') =>
-    `<span class="chip ${on ? 'live' : 'sealed'}">${on ? label + extra : '? ' + label}</span>`;
-  let windExtra = '';
-  if (r.wind) { const t = turnsToGust(level, state);
-    windExtra = t === 0 ? ' — gust on this haul!' : ` — gust in ${t}`; }
-  return chip(r.wind, 'the wind', windExtra) +
-    chip(r.ice, 'ice on the cable', isIced(level, state) ? ' — ICED, sand her (F)' : '') +
-    chip(r.brake, 'the hot brake', r.brake ? ` — heat ${state.heat}/3` : '');
+  const chip = (on, label, cls = '') =>
+    `<span class="chip ${on ? 'live ' + cls : 'sealed'}">${on ? label : '? ' + label}</span>`;
+  let wind = 'the wind', windCls = '';
+  if (r.wind) {
+    const t = turnsToGust(level, state);
+    wind = t === 0 ? 'wind — GUST this haul: upper cabin +2'
+      : `wind — gust in ${t} turn${t === 1 ? '' : 's'}`;
+    if (t === 0) windCls = 'urgent';
+  }
+  let ice = 'ice on the cable', iceCls = '';
+  if (r.ice) {
+    if (isIced(level, state)) { ice = 'ice — ICED: sand her (F) before hauling'; iceCls = 'urgent'; }
+    else if (state.sanded) ice = 'ice — sanded, she will bite';
+    else ice = `ice — ${state.idle}/3 idle turns`;
+  }
+  let brake = 'the hot brake', brakeCls = '';
+  if (r.brake) {
+    brake = state.heat >= 3 ? 'brake — GLOWING: cool a turn (load, unload or .)'
+      : `brake — heat ${state.heat}/3`;
+    if (state.heat >= 3) brakeCls = 'urgent';
+  }
+  return chip(r.wind, wind, windCls) + chip(r.ice, ice, iceCls) +
+    chip(r.brake, brake, brakeCls);
 }
 function refreshHUD(message, denied = false) {
   $('journey-name').textContent = level.name;
@@ -414,9 +429,14 @@ function refreshHUD(message, denied = false) {
   const diff = w.A - w.B;
   $('beam').style.transform = `rotate(${Math.max(-16, Math.min(16, diff * 5))}deg)`;
   const note = $('balance-note');
+  const gustNote = w.gust
+    ? ` · gust on ${w.gust === 'A' ? 'red' : 'cream'} (upper) +2` : '';
   if (Math.abs(diff) > level.balance) {
-    note.textContent = `difference ${Math.abs(diff)} — cable holds`;
+    note.textContent = `difference ${Math.abs(diff)} — cable holds${gustNote}`;
     note.classList.add('bad');
+  } else if (gustNote) {
+    note.textContent = `difference ${Math.abs(diff)} of ${level.balance} allowed${gustNote}`;
+    note.classList.remove('bad');
   } else {
     note.textContent = diff === 0 ? 'even — haul away' :
       `difference ${Math.abs(diff)} of ${level.balance} allowed`;
@@ -452,6 +472,10 @@ function refreshHUD(message, denied = false) {
   document.querySelectorAll('.cabin-choices .choice').forEach((el) =>
     el.addEventListener('click', () => toggleItem(el.dataset.item, el.dataset.cabin)));
   $('rule-chips').innerHTML = chipsHTML();
+  const sandBtn = $('sand-btn');
+  sandBtn.classList.toggle('urgent', isIced(level, state));
+  sandBtn.querySelector('span').textContent =
+    isIced(level, state) ? 'Sand her!' : 'Sand';
   if (message !== undefined) {
     const ro = $('readout');
     ro.textContent = message;
@@ -538,7 +562,8 @@ function act(action) {
     brakeSpin = action.dir === 'down' ? -5.5 : 5.5; // drum spokes turn with the haul
     if (!settings.shake) trauma = Math.min(1, trauma + 0.1);
   } else if (state.lastEvent === 'deliver') { sfx.deliver(); floater('delivered ✓'); }
-  else if (state.lastEvent === 'slip') { sfx.slip(); floater('she slips!', true); }
+  else if (state.lastEvent === 'slip') { sfx.slip(); floater('she slips — sand her (F)!', true); }
+  else if (state.lastEvent === 'sand') { sfx.board(); floater('sanded — she will bite'); }
   else sfx.board();
   refreshHUD(r.message);
   if (state.status !== 'playing') {
@@ -634,15 +659,27 @@ function frame() {
     if (Math.abs(target - displayP) < 0.002) displayP = target;
   }
   placeActors(t);
-  if (windsock) { // the sock streams and flutters — wind tell, still sealed
+  if (windsock) { // sock streams harder as the gust beat nears
     const sock = windsock.userData.sock;
-    sock.rotation.y = Math.sin(t * 1.3) * 0.4;
-    sock.rotation.z = Math.PI / 2.25 + Math.sin(t * 2.7) * 0.09;
-    sock.scale.set(1, 1 + Math.sin(t * 3.9) * 0.07, 1);
+    const gustNear = level.rules.wind && mode === 'playing'
+      ? (gustDue(level, state) ? 1 : turnsToGust(level, state) === 1 ? 0.55 : 0.2)
+      : 0.2;
+    sock.rotation.y = Math.sin(t * (1.3 + gustNear * 2.2)) * (0.4 + gustNear * 0.35);
+    sock.rotation.z = Math.PI / 2.25 - gustNear * 0.22 +
+      Math.sin(t * (2.7 + gustNear * 4)) * 0.09;
+    sock.scale.set(1, 1 + gustNear * 0.25 + Math.sin(t * 3.9) * 0.07, 1);
   }
-  if (cableMesh) { // pale sheen travels the cable — ice tell, still sealed
+  if (cableMesh) { // cable pales as ice builds; sanded reads brass-warm
     const sheen = 0.82 + Math.sin(t * 1.8) * 0.18;
-    cableMesh.material.color.setRGB(sheen, sheen * 0.98 + 0.02, 1);
+    if (level.rules.ice && mode === 'playing' && isIced(level, state))
+      cableMesh.material.color.setRGB(0.92, 0.97, 1);
+    else if (level.rules.ice && mode === 'playing' && state.sanded)
+      cableMesh.material.color.setRGB(0.85, 0.72, 0.45);
+    else cableMesh.material.color.setRGB(sheen, sheen * 0.98 + 0.02, 1);
+  }
+  if (brakeDrum?.userData.drum) { // drum glows with brake heat
+    const heat = level.rules.brake && mode === 'playing' ? state.heat / 3 : 0;
+    brakeDrum.userData.drum.material.emissive.setRGB(heat * 0.85, heat * 0.22, 0);
   }
   if (brakeDrum && brakeSpin) {
     brakeDrum.rotation.z += brakeSpin * dt;
@@ -675,7 +712,8 @@ if (startParam >= 1 && LEVELS[startParam - 1]) startLevel(startParam);
 window.__funicular = {
   version: VERSION,
   state: () => ({ mode, level: level.n, turn: state.turn, p: state.p,
-    status: state.status, items: state.items.map((i) => ({ ...i })),
+    status: state.status, heat: state.heat, idle: state.idle, sanded: state.sanded,
+    items: state.items.map((i) => ({ ...i })),
     weights: cabinWeights(level, state) }),
   start: (n) => startLevel(n),
   act: (a) => act(a),
