@@ -384,8 +384,8 @@ function buildWorld(level) {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 24, 14),
     new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
   sky.position.y = 8; world.add(sky);
-  const sunGlow = glowSprite(46, 0.95); sunGlow.position.set(58, 26, -70); world.add(sunGlow);
-  const sunDisc = glowSprite(15, 1); sunDisc.position.set(58, 26, -69); world.add(sunDisc);
+  const sunGlow = glowSprite(46, 0.95); sunGlow.position.set(40, 25, -62); world.add(sunGlow);
+  const sunDisc = glowSprite(15, 1); sunDisc.position.set(40, 25, -61); world.add(sunDisc);
   // jagged ridge silhouettes, far (pale) then near (slate), snow on the crests
   const ridge = (z, baseY, amp, mat, snowMat) => {
     const shape = new THREE.Shape(); shape.moveTo(-95, baseY - 14);
@@ -477,6 +477,24 @@ function buildWorld(level) {
     pine.position.set(x, y - 0.5 + (back ? 0.9 : -2.6), z);
     pine.rotation.y = rnd() * Math.PI; world.add(pine);
   }
+  // foreground: sled track to the valley, corner pines, waiting sled
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8, px = -14 + t * 10, pz = 15.5 - t * 6;
+    for (const off of [-0.45, 0.45]) {
+      const rut = box(1.7, 0.05, 0.22, M.ballast, px + off, -1.52, pz);
+      rut.rotation.y = -0.55; rut.castShadow = false; world.add(rut);
+    }
+  }
+  for (const [x, z, sc] of [[-23, 10, 1.5], [-20.5, 13, 1.15], [23.5, 12, 1.35]]) {
+    const pine = makePine(sc); pine.position.set(x, -1.9, z); world.add(pine);
+  }
+  const sled = new THREE.Group(); sled.position.set(9.5, -1.55, 12.5); sled.rotation.y = -0.5;
+  sled.add(box(2.2, 0.14, 1.0, M.timber, 0, 0.32, 0));
+  for (const dz of [-0.42, 0.42]) sled.add(box(2.5, 0.1, 0.12, M.timberDark, 0, 0.08, dz));
+  sled.add(box(0.85, 0.85, 0.85, M.timber, -0.4, 0.82, 0));
+  sled.add(box(0.65, 0.65, 0.65, M.timber, 0.55, 0.72, 0.1));
+  sled.add(box(0.7, 0.1, 0.7, M.snow, -0.4, 1.3, 0));
+  world.add(sled);
   // two framing pines at the right edge
   for (const [x, z, sc] of [[24.5, 6, 1.7], [27.5, 2, 2.1]]) {
     const pine = makePine(sc); pine.position.set(x, -1.9, z); world.add(pine);
@@ -615,7 +633,7 @@ function buildWorld(level) {
     depthWrite: false }));
   world.add(snowPts);
   // cabins + items
-  cabinA = makeCabin(M.red, M.creamPlain, M.pineDark, 'A', '#f6ecd7', '#8c2b21');
+  cabinA = makeCabin(M.red, M.timberDark, M.pineDark, 'A', '#f6ecd7', '#8c2b21');
   cabinB = makeCabin(M.cream, M.redPlain, M.redPlain, 'B', '#b23a2e', '#f6ecd7');
   cabinA.scale.setScalar(1.3); cabinB.scale.setScalar(1.3);
   world.add(cabinA, cabinB);
@@ -669,6 +687,8 @@ function cabinXYZ(levelRef, pFloat, which) {
 }
 function placeActors(time) {
   const a = cabinXYZ(level, displayP, 'A'), b = cabinXYZ(level, displayP, 'B');
+  const gap = Math.abs(a.x - b.x);
+  if (gap < 2.6) { const spread = (2.6 - gap) / 2.6 * 0.95; a.x -= spread; b.x += spread; }
   const bob = Math.sin(time * 1.7) * 0.03;
   cabinA.position.set(a.x, a.y + bob, a.z);
   cabinB.position.set(b.x, b.y - bob, b.z);
@@ -733,7 +753,7 @@ function refreshHUD(message, denied = false) {
   const w = effectiveWeights(level, state), raw = cabinWeights(level, state);
   $('weight-a').textContent = w.A; $('weight-b').textContent = w.B;
   const diff = w.A - w.B;
-  $('beam').style.transform = `rotate(${Math.max(-16, Math.min(16, diff * 5))}deg)`;
+  $('beam').style.transform = `rotate(${Math.max(-10, Math.min(10, diff * 3.4))}deg)`;
   const note = $('balance-note');
   const gustNote = w.gust
     ? ` · gust on ${w.gust === 'A' ? 'red' : 'cream'} (upper) +2` : '';
@@ -887,7 +907,12 @@ function act(action) {
 }
 function toggleItem(id, cabin) {
   const it = state.items.find((i) => i.id === id);
-  if (!it || it.loc === 'done') return;
+  if (!it) return;
+  if (it.loc === 'done') {
+    const def = level.items.find((d) => d.id === id);
+    refreshHUD(`${def.name} is already home at ${level.stations[def.to]} — no turn spent.`, true);
+    sfx.denied(); return;
+  }
   act(it.loc === 'wait' ? { type: 'load', id, cabin } : { type: 'unload', id });
 }
 

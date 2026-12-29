@@ -48,7 +48,7 @@ kbd { font-family: inherit; font-size: .72em; border: 1px solid currentColor;
   border: 1.5px solid var(--pine-dark); display: inline-block; }
 .cabin-weight.red i { background: var(--cabin-red); }
 .cabin-weight.cream i { background: #fdf6e3; }
-#beam-wrap { position: relative; flex: 1; height: 22px; }
+#beam-wrap { position: relative; flex: 1; height: 24px; }
 #beam { position: absolute; left: 2%; right: 2%; top: 6px; height: 4px;
   background: var(--pine-dark); border-radius: 2px; transform-origin: 50% 50%;
   transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
@@ -87,8 +87,8 @@ kbd { font-family: inherit; font-size: .72em; border: 1px solid currentColor;
   letter-spacing: .05em; min-width: 64px; text-align: right; }
 .manifest-line.aboard-red { border-color: var(--cabin-red); background: #f9e3d8; }
 .manifest-line.aboard-cream { border-color: var(--brass); background: #fdf3d3; }
-.manifest-line.done { opacity: .55; }
-.manifest-line.done .who { text-decoration: line-through; }
+.manifest-line.done { opacity: .74; }
+.manifest-line.done .who { text-decoration: line-through; text-decoration-color: var(--cabin-red); text-decoration-thickness: 2px; }
 #rule-chips, #menu-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
 .chip { font-size: .74rem; padding: 2px 9px; border-radius: 999px;
   border: 1.5px dashed rgba(34,57,44,.55); background: rgba(255,255,255,.4); }
