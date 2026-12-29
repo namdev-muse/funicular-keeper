@@ -688,7 +688,7 @@ function cabinXYZ(levelRef, pFloat, which) {
 function placeActors(time) {
   const a = cabinXYZ(level, displayP, 'A'), b = cabinXYZ(level, displayP, 'B');
   const gap = Math.abs(a.x - b.x);
-  if (gap < 2.6) { const spread = (2.6 - gap) / 2.6 * 0.95; a.x -= spread; b.x += spread; }
+  if (gap < 3.6) { const spread = (3.6 - gap) / 3.6 * 1.8; a.x -= spread; b.x += spread; }
   const bob = Math.sin(time * 1.7) * 0.03;
   cabinA.position.set(a.x, a.y + bob, a.z);
   cabinB.position.set(b.x, b.y - bob, b.z);
